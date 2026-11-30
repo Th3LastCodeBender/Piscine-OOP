@@ -1,0 +1,32 @@
+# --- Build artifacts ---
+obj/
+*.o
+*.d
+*.a
+*.so
+
+# --- Executables (Makefile NAME) ---
+DivideAndRule
+*.out
+
+# --- Debug / valgrind ---
+vgcore.*
+core
+core.*
+*.dSYM/
+.gdb_history
+
+# --- Bonus output ---
+*.png
+
+# --- Editor / OS ---
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+
+# --- AI / note personali ---
+PLAN.md
+CLAUDE.md
+.claude/

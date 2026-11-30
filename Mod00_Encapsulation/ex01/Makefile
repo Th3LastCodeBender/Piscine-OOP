@@ -1,11 +1,11 @@
-NAME = DivideAndRule
+NAME = Graph
 
 CC = c++
 FLAGS = -Wall -Wextra -Werror -g
 DEBUG ?= 0
 CPPFLAGS = -std=c++98 -DDEBUG=$(DEBUG)
 
-SRCS = main.cpp Bank/Bank.cpp Bank/Account.cpp Utils/BankUtils.cpp Utils/TimeUtils.cpp Utils/MoneyUtils.cpp
+SRCS = main.cpp
 
 OBJ_DIR = obj
 OBJS = $(SRCS:%.cpp=$(OBJ_DIR)/%.o)
