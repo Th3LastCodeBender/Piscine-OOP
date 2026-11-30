@@ -7,17 +7,25 @@ CPPFLAGS = -std=c++98 -DDEBUG=$(DEBUG)
 
 SRCS = main.cpp Bank/Bank.cpp Bank/Account.cpp Utils/BankUtils.cpp Utils/TimeUtils.cpp Utils/MoneyUtils.cpp
 
+OBJ_DIR = obj
+OBJS = $(SRCS:%.cpp=$(OBJ_DIR)/%.o)
+DEPS = $(OBJS:.o=.d)
+
 RUN_ARGS := $(filter-out run val all clean fclean gdb re debug,$(MAKECMDGOALS))
 
 all: $(NAME)
 
-$(NAME): $(SRCS)
-		$(CC) $(FLAGS) $(CPPFLAGS) $(SRCS) -o $(NAME)
+$(NAME): $(OBJS)
+	$(CC) $(FLAGS) $(OBJS) -o $(NAME)
+
+$(OBJ_DIR)/%.o: %.cpp
+	mkdir -p $(dir $@)
+	$(CC) $(FLAGS) $(CPPFLAGS) -MMD -MP -c $< -o $@
 
 clean:
-	@echo "wassup"
+	rm -rf $(OBJ_DIR)
 
-fclean:
+fclean: clean
 	rm -f $(NAME)
 
 re: fclean all
@@ -36,7 +44,8 @@ gdb: $(NAME)
 
 .PHONY: all clean fclean re run val gdb debug
 
-#regola che non fa interpretare come target le parole non riconosciute come comandi make
+-include $(DEPS)
+
 %:
 	@:
 
