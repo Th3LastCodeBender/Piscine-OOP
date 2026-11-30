@@ -112,7 +112,7 @@ void	Bank::withdraw(int id, long amount)
 		updateAverage(Client);
 	}
 
-	std::cout << "Account " << id << " withdrew a total of " << formatMoney(amount) << " plus the withdrawal fee that makes " << formatMoney(amount + withdrawFee) << std::endl;
+	std::cout << "Account " << id << " withdrew a total of " << formatMoney(amount) << " plus the withdrawal fee that makes " << formatMoney(amount - withdrawFee) << std::endl;
 	if (Client._debtInfo.amount > 0)
 		std::cout << "We see your debt balance is positive... Better give us back the money, never know when the boss wakes up and feels like increasing rates!\n:]" << std::endl;
 }
