@@ -42,7 +42,7 @@ static void	testBaseScenario()
 	try { bank.deleteAccount(b); }
 	catch (const std::exception &e) { std::cerr << "Error: " << e.what() << std::endl; }
 
-	try { bank.repayLoan(b, 21000); }
+	try { bank.repayLoan(b, 20000); }
 	catch (const std::exception &e) { std::cerr << "Error: " << e.what() << std::endl; }
 
 	try { bank.deleteAccount(b); }
@@ -64,7 +64,7 @@ static void	testRichNoPoorFee()
 
 	bank.withdraw(id, 1000);
 	// 950.00 - 10.00 - 0.50 fee
-	check("withdraw without POOR_FEE", bank[id].getValue(), 93950);
+	check("withdraw without POOR_FEE", bank[id].getBalance(), 93950);
 }
 
 // Media bassa (create 100.00 -> saldo 95.00, media 47.50): POOR_FEE applicata
@@ -77,7 +77,7 @@ static void	testPoorFeeApplied()
 
 	bank.withdraw(id, 1000);
 	// 95.00 - 10.00 - 0.50 fee - 50.00 POOR_FEE
-	check("withdraw with POOR_FEE", bank[id].getValue(), 3450);
+	check("withdraw with POOR_FEE", bank[id].getBalance(), 3450);
 }
 
 // Un deposito grosso alza la media sopra la soglia
@@ -91,7 +91,7 @@ static void	testDepositRaisesAverage()
 	bank.deposit(id, 100000);
 	// saldo 1045.00, media (47.50 * 2 + 1045.00) / 3 = 380.00
 	bank.withdraw(id, 1000);
-	check("no POOR_FEE after big deposit", bank[id].getValue(), 103450);
+	check("no POOR_FEE after big deposit", bank[id].getBalance(), 103450);
 }
 
 // Prelievi ripetuti abbassano la media finche' scatta la POOR_FEE
@@ -103,13 +103,13 @@ static void	testWithdrawLowersAverage()
 	int		id = bank.createAccount(100000);
 
 	bank.withdraw(id, 80000);
-	check("after 800.00 withdraw", bank[id].getValue(), 11000);
+	check("after 800.00 withdraw", bank[id].getBalance(), 11000);
 	for (int i = 0; i < 4; i++)
 		bank.withdraw(id, 1000);
 	// media scesa a 199.27 (< 200.00)
-	check("still no POOR_FEE (average >= 200.00)", bank[id].getValue(), 6800);
+	check("still no POOR_FEE (average >= 200.00)", bank[id].getBalance(), 6800);
 	bank.withdraw(id, 1000);
-	check("POOR_FEE once average < 200.00", bank[id].getValue(), 750);
+	check("POOR_FEE once average < 200.00", bank[id].getBalance(), 750);
 }
 
 // Scelta di design: il prestito entra nella giacenza e alza la media
@@ -123,7 +123,7 @@ static void	testLoanRaisesAverage()
 	bank.giveLoan(id, 100000);
 	// saldo 1095.00, media (47.50 * 2 + 1095.00) / 3 = 396.66
 	bank.withdraw(id, 1000);
-	check("no POOR_FEE after loan", bank[id].getValue(), 108450);
+	check("no POOR_FEE after loan", bank[id].getBalance(), 108450);
 }
 
 // La POOR_FEE non dovrebbe mai generare debito
@@ -138,7 +138,7 @@ static void	testPoorFeeNoDebt()
 	try { bank.withdraw(id, 5000); }
 	catch (const std::exception &e) { std::cerr << "Error: " << e.what() << std::endl; }
 	check("no debt created by POOR_FEE", bank[id].getDebt().amount, 0);
-	check("balance untouched", bank[id].getValue(), 9500);
+	check("balance untouched", bank[id].getBalance(), 9500);
 }
 
 int	main(void)

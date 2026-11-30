@@ -35,14 +35,8 @@ class Bank
 				~Account();
 
 				const int			&getId() const;
-				const long			&getValue() const;
+				const long			&getBalance() const;
 				const s_debtInfo	&getDebt() const;
-		};
-
-		class AccountException : public std::runtime_error
-		{
-			public:
-				AccountException(const std::string &msg) : std::runtime_error(msg) {}
 		};
 	
 	private:
@@ -85,6 +79,5 @@ class Bank
 };
 
 std::ostream& operator<<(std::ostream& os, const Bank::Account& acc);
-long	updateAverage(Bank::Account &acc, long amount);
 
 #endif

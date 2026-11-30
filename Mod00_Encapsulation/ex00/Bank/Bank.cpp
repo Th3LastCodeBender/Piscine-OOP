@@ -1,7 +1,5 @@
 #include "Bank.hpp"
 #include <exception>
-#include <linux/limits.h>
-#include <sys/types.h>
 
 Bank::Bank(long liquidity, int interest)
 {
@@ -91,15 +89,17 @@ void	Bank::deposit(int id, long amount)
 void	Bank::withdraw(int id, long amount)
 {
 	Account &Client = this->findClient(id);
+	long	poorFee = (Client._averageBalance < POOR_LIMIT) ? POOR_FEE : 0; 
 	long 	withdrawFee = applyRate(amount, this->_interest);
-	long	poorFee = (Client._averageBalance < 20000) ? POOR_FEE : 0; 
+
+	checkAmount(amount, CHK_MAX | CHK_POSITIVE, Client.getBalance(), "Withdraw value");
 	if (Client._balance < withdrawFee)
 		throw BankException("The Client:" + toString(id) + " tried to withdraw but does not have enough balance to pay the withdrawal fee\noups\n");
 	else if (amount + withdrawFee + poorFee > Client._balance)
 		throw BankException("Cannot withdraw more than what you have, and never forget da fees!\n");
 	else
 	{
-		this->_liquidity += withdrawFee;
+		this->_liquidity += withdrawFee + poorFee;
 		if (poorFee > 0)
 			Client._balance -= (amount + withdrawFee + poorFee);
 		else
@@ -126,14 +126,14 @@ void	Bank::giveLoan(int id, long amount)
 	if (client._debtInfo.amount > 0)
 		throw BankException("Please settle already existing debts before asking for new ones");
 
-	client._debtInfo.amount = amount + applyRate(amount, this->_interest);
+	client._debtInfo.amount = amount;
 	client._debtInfo.interest = this->_interest;
 	client._debtInfo.date = getTimeOfDay();
 	client._balance += amount;
 	this->_liquidity -= amount;
 	updateAverage(client);
 
-	std::cout << "Account " << id << " received a loan of " << formatMoney(amount) << " plus the loan interest that makes a debt of " << formatMoney(client._debtInfo.amount) << std::endl;
+	std::cout << "Account " << id << " received a loan of " << formatMoney(amount) << std::endl;
 }
 
 void	Bank::repayLoan(int id, long amount)

@@ -21,7 +21,6 @@
 #include "../Utils/StringUtils.hpp"
 #include "../Includes/macro.hpp"
 
-std::string generateRandomId();
 std::string getTimeOfDay();
 std::string formatMoney(long cents);
 long        parseMoney(const std::string &str);
