@@ -1,4 +1,4 @@
-NAME = Graph
+NAME = IdKwidoing
 
 CC = c++
 FLAGS = -Wall -Wextra -Werror -g

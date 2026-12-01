@@ -1,5 +1,4 @@
 #include "Bank.hpp"
-#include <exception>
 
 Bank::Bank(long liquidity, int interest)
 {
