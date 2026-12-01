@@ -15,7 +15,9 @@
 # include <map>
 # include <ctime>
 # include <sys/time.h>
+# include <cmath>
 
 // ---------UTILS---------
+#include "macro.hpp"
 
 #endif
