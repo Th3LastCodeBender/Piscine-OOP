@@ -59,3 +59,17 @@ Graph::Vector2::~Vector2()
 {
 	DBG_MSG("Vector2 destructor called");
 }
+
+std::string	Graph::Vector2::toString() const
+{
+	std::ostringstream	oss;
+
+	oss << "(" << this->_x << ", " << this->_y << ")";
+	return (oss.str());
+}
+
+std::ostream	&operator<<(std::ostream &os, const Graph::Vector2 &vec)
+{
+	os << "(" << vec[AXIS_X] << ", " << vec[AXIS_Y] << ")";
+	return (os);
+}

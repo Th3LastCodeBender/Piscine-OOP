@@ -5,7 +5,7 @@ FLAGS = -Wall -Wextra -Werror -g
 DEBUG ?= 0
 CPPFLAGS = -std=c++98 -DDEBUG=$(DEBUG)
 
-SRCS = main.cpp
+SRCS = mainTest.cpp $(addprefix Graph/, Graph.cpp Vector.cpp)
 
 OBJ_DIR = obj
 OBJS = $(SRCS:%.cpp=$(OBJ_DIR)/%.o)

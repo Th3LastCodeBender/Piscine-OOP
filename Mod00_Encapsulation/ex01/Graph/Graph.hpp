@@ -2,6 +2,7 @@
 # define GRAPH_HPP
 
 #include "../Includes/libs.hpp"
+#include <vector>
 
 class Graph
 {
@@ -26,15 +27,18 @@ class Graph
 				bool		operator!=(const Vector2 &other) const;
 				float		getX() const;
 				float		getY() const;
+				std::string	toString() const;
 
 		};
 
 	private:
 
-		std::vector<Vector2>	_points;
-		Vector2					_size;
+		std::vector<Vector2>		_points;
+		std::vector<std::string>	_grapMatrix;
+		Vector2						_size;
 
-		static bool isFinite(float num);
+		static	bool	isFinite(float num);
+		bool			isAPointHere(int x, int y);
 
 	public:
 
@@ -47,5 +51,7 @@ class Graph
 		void	addPoint(const Vector2 &point);
 		void	printGraph();
 };
+
+std::ostream	&operator<<(std::ostream &os, const Graph::Vector2 &vec);
 
 #endif

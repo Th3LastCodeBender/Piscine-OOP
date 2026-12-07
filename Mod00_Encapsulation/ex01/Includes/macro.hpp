@@ -1,8 +1,8 @@
 #ifndef MACRO_H
 #define 	MACRO_H
 
-# define X 'X'
-# define Y 'Y'
+# define AXIS_X 'x'
+# define AXIS_Y 'y'
 
 #if defined(DEBUG) && DEBUG
   #define DBG_MSG(msg) (std::cout << (msg) << std::endl)
