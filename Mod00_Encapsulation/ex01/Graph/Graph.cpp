@@ -1,4 +1,5 @@
 #include "Graph.hpp"
+#include <cmath>
 #include <cstddef>
 #include <sstream>
 #include <string>
@@ -44,6 +45,7 @@ void	Graph::addPoint(const Vector2 &point)
 	for (std::vector<Vector2>::size_type i = 0; i < this->_points.size(); i++)
 		if (this->_points[i] == rounded)
 			return;
+	std::cout << "Point " << point << " added as x: " << std::floor(point[AXIS_X] + 0.5f) << " y:" << std::floor(point[AXIS_Y] + 0.5f) << std::endl;
 	this->_points.push_back(rounded);
 }
 
@@ -59,9 +61,12 @@ bool	Graph::isAPointHere(int x, int y)
 	size = this->_points.size();
 	while (size > 0)
 	{
-		if (this->_points[size][AXIS_X] == x &&
-			this->_points[size][AXIS_Y] == y)
+		if (this->_points[size - 1][AXIS_X] == x &&
+			this->_points[size - 1][AXIS_Y] == y)
+		{
+			// std::cout << "Point x:" << x << "y:" << y << std::endl;
 			return (true);
+		}
 		size--;
 	}
 	return (false);
@@ -69,19 +74,23 @@ bool	Graph::isAPointHere(int x, int y)
 
 void	Graph::printGraph()
 {
-	for(int y = this->_size[AXIS_Y]; y >= 0; y--)
+	for(int y = this->_size[AXIS_Y] + 1; y >= 0; y--)
 	{
 		std::ostringstream level;
-		level << y;
+		level << ">& ";
+		if (y == 0)
+			level << " ";
+		else
+			level << y - 1;
 
-		for (int x = 1; x <= this->_size[AXIS_X]; x++)
+		for (int x = 0; x <= this->_size[AXIS_X]; x++)
 		{
 			if (y == 0)
 			 	level << " " << x;
-			else if (isAPointHere(x, y))
+			else if (isAPointHere(x, y - 1))
 				level << " " << 'x';
 			else
-			 	level << " ";
+			 	level << " .";
 		}
 		level << std::endl;
 		std::cout << level.str();
