@@ -1,4 +1,4 @@
-NAME = IdKwidoing
+NAME = IdKWImDoing
 
 CC = c++
 FLAGS = -Wall -Wextra -Werror -g

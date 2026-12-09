@@ -1,6 +1,7 @@
 #include "Graph.hpp"
 #include <cmath>
 #include <cstddef>
+#include <iomanip>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -43,8 +44,12 @@ void	Graph::addPoint(const Vector2 &point)
 		throw std::out_of_range("addPoint: point " + point.toString() + " is outside the graph");
 
 	for (std::vector<Vector2>::size_type i = 0; i < this->_points.size(); i++)
+	{
 		if (this->_points[i] == rounded)
 			return;
+		if (this->_points[i][AXIS_X] == rounded[AXIS_X])	
+			throw std::length_error("Only one point per X");
+	}
 	std::cout << "Point " << point << " added as x: " << std::floor(point[AXIS_X] + 0.5f) << " y:" << std::floor(point[AXIS_Y] + 0.5f) << std::endl;
 	this->_points.push_back(rounded);
 }
@@ -52,6 +57,18 @@ void	Graph::addPoint(const Vector2 &point)
 bool	Graph::isFinite(float num)
 {
 	return (num == num && num - num == 0.0f);
+}
+
+static int	countDigits(int n)
+{
+	int	digits = 1;
+
+	while (n >= 10)
+	{
+		n /= 10;
+		digits++;
+	}
+	return (digits);
 }
 
 bool	Graph::isAPointHere(int x, int y)
@@ -72,27 +89,59 @@ bool	Graph::isAPointHere(int x, int y)
 	return (false);
 }
 
+// void	Graph::printGraph()
+// {
+// 	for(int y = this->_size[AXIS_Y] + 1; y >= 0; y--)
+// 	{
+// 		std::ostringstream level;
+// 		level << ">& ";
+// 		if (y == 0)
+// 			level << " ";
+// 		else
+// 			level << y - 1;
+
+// 		for (int x = 0; x <= this->_size[AXIS_X]; x++)
+// 		{
+// 			if (y == 0)
+// 			 	level << " " << x;
+// 			else if (isAPointHere(x, y - 1))
+// 				level << " " << 'x';
+// 			else
+// 			 	level << " .";
+// 		}
+// 		level << std::endl;
+// 		std::cout << level.str();
+// 	}
+// }
+
 void	Graph::printGraph()
 {
-	for(int y = this->_size[AXIS_Y] + 1; y >= 0; y--)
-	{
-		std::ostringstream level;
-		level << ">& ";
-		if (y == 0)
-			level << " ";
-		else
-			level << y - 1;
+	const int	maxX = static_cast<int>(this->_size[AXIS_X]);
+	const int	maxY = static_cast<int>(this->_size[AXIS_Y]);
+	const int	labelWidth = countDigits(maxY);
+	const int	cellWidth = countDigits(maxX);
 
-		for (int x = 0; x <= this->_size[AXIS_X]; x++)
+	for (int y = maxY + 1; y >= 0; y--)
+	{
+		std::ostringstream graph;
+		
+		graph << ">& ";
+		if (y == 0)
+			graph << std::setw(labelWidth) << "";
+		else
+		 	graph << std::setw(labelWidth) << y - 1;
+		
+		for (int x = 0; x <= maxX; x++)
 		{
+			graph << " " << std::setw(cellWidth);
 			if (y == 0)
-			 	level << " " << x;
+				graph << x;
 			else if (isAPointHere(x, y - 1))
-				level << " " << 'x';
+				graph << 'x';
 			else
-			 	level << " .";
+				graph << '.';
 		}
-		level << std::endl;
-		std::cout << level.str();
+		graph << std::endl;
+		std::cout << graph.str();
 	}
 }
