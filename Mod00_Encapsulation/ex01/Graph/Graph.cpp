@@ -134,7 +134,14 @@ void	Graph::printPoints() const
 
 void	Graph::printPNG() const
 {
-	std::ofstream("provaPNG", );
+	std::ofstream	oFile("prova.png", std::ios::out | std::ios::binary);
+
+	if (!oFile)
+		throw std::runtime_error("PNG: oFile creation not successful");
+
+	const unsigned char PNGSignature[8] = {0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'};
+	oFile.write(reinterpret_cast<const char *>(PNGSignature), 8);
+	
 }
 
 void	Graph::printGraph(std::string mode) const
