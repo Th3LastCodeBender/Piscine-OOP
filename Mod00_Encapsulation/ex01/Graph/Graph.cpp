@@ -1,12 +1,10 @@
 #include "Graph.hpp"
 #include <cmath>
 #include <cstddef>
-#include <iomanip>
-#include <sstream>
-#include <string>
-#include <vector>
+#include <ios>
+#include <stdexcept>
 
-Graph::Graph(const Vector2 &size) : _size(size)
+Graph::Graph(const Vector2 &size) : _size(checkSize(size))
 {
 	DBG_MSG("Graph constructor called");
 }
@@ -43,14 +41,12 @@ void	Graph::addPoint(const Vector2 &point)
 		rounded[AXIS_Y] < 0 || rounded[AXIS_Y] > this->_size[AXIS_Y])
 		throw std::out_of_range("addPoint: point " + point.toString() + " is outside the graph");
 
-	for (std::vector<Vector2>::size_type i = 0; i < this->_points.size(); i++)
+	for (size_t i = 0; i < this->_points.size(); i++)
 	{
 		if (this->_points[i] == rounded)
 			return;
-		if (this->_points[i][AXIS_X] == rounded[AXIS_X])	
-			throw std::length_error("Only one point per X");
 	}
-	std::cout << "Point " << point << " added as x: " << std::floor(point[AXIS_X] + 0.5f) << " y:" << std::floor(point[AXIS_Y] + 0.5f) << std::endl;
+	std::cout << ">& Point " << point << " added as x: " << std::floor(point[AXIS_X] + 0.5f) << " y:" << std::floor(point[AXIS_Y] + 0.5f) << std::endl;
 	this->_points.push_back(rounded);
 }
 
@@ -71,51 +67,79 @@ static int	countDigits(int n)
 	return (digits);
 }
 
-bool	Graph::isAPointHere(int x, int y)
+bool	Graph::isAPointHere(int x, int y) const
 {
-	size_t size;
+	const Vector2 *p;
 
-	size = this->_points.size();
-	while (size > 0)
-	{
-		if (this->_points[size - 1][AXIS_X] == x &&
-			this->_points[size - 1][AXIS_Y] == y)
-		{
-			// std::cout << "Point x:" << x << "y:" << y << std::endl;
-			return (true);
-		}
-		size--;
-	}
+	p = findPoint(x, y);
+	if (p && (*p) == Vector2(x, y))
+		return (true);
 	return (false);
 }
 
-// void	Graph::printGraph()
-// {
-// 	for(int y = this->_size[AXIS_Y] + 1; y >= 0; y--)
-// 	{
-// 		std::ostringstream level;
-// 		level << ">& ";
-// 		if (y == 0)
-// 			level << " ";
-// 		else
-// 			level << y - 1;
-
-// 		for (int x = 0; x <= this->_size[AXIS_X]; x++)
-// 		{
-// 			if (y == 0)
-// 			 	level << " " << x;
-// 			else if (isAPointHere(x, y - 1))
-// 				level << " " << 'x';
-// 			else
-// 			 	level << " .";
-// 		}
-// 		level << std::endl;
-// 		std::cout << level.str();
-// 	}
-// }
-
-void	Graph::printGraph()
+const Graph::Vector2 &Graph::checkSize(const Vector2 &size)
 {
+	const float		axes[2] = { size[AXIS_X], size[AXIS_Y] };
+
+	for (int i = 0; i < 2; i++)
+	{
+		if (!isFinite(axes[i]))
+			throw std::invalid_argument("Graph: size must be a finite number");
+		if (axes[i] < 0)
+			throw std::out_of_range("Graph: size cannot be negative");
+		if (axes[i] < 1)
+			throw std::invalid_argument("Graph: size must be at least 1");
+		if (axes[i] > MAX_GRAPH_SIZE)
+		{
+			std::ostringstream	oss;
+
+			oss << "Graph: size exceeds " << MAX_GRAPH_SIZE;
+			throw std::out_of_range(oss.str());
+		}
+	}
+	return (size);
+}
+
+const Graph::Vector2	*Graph::findPoint(int x, int y) const
+{
+	Vector2 toFind(x, y);
+
+	for (size_t i = 0; i < this->_points.size(); i++)
+	{
+		if (this->_points[i] == toFind)
+			return (&this->_points[i]);
+	}
+	return (NULL);
+}
+
+void	Graph::printCall(std::string mode) const
+{
+	if (mode == "PNG")
+		printPNG();
+	else
+		printGraph(mode);
+}
+
+void	Graph::printPoints() const
+{
+	if (this->_points.empty())
+	{
+		std::cout << ">& Nessun punto aggiunto" << std::endl;
+		return ;
+	}
+	std::cout << ">& Punti aggiunti (" << this->_points.size() << "):" << std::endl;
+	for (size_t i = 0; i < this->_points.size(); i++)
+		std::cout << ">&   " << this->_points[i] << std::endl;
+}
+
+void	Graph::printPNG() const
+{
+	std::ofstream("provaPNG", );
+}
+
+void	Graph::printGraph(std::string mode) const
+{
+	// (void)mode;
 	const int	maxX = static_cast<int>(this->_size[AXIS_X]);
 	const int	maxY = static_cast<int>(this->_size[AXIS_Y]);
 	const int	labelWidth = countDigits(maxY);
@@ -137,11 +161,47 @@ void	Graph::printGraph()
 			if (y == 0)
 				graph << x;
 			else if (isAPointHere(x, y - 1))
-				graph << 'x';
+				graph << whatGraphChar(x, y -1, mode);
+				// graph << 'x';
 			else
 				graph << '.';
 		}
 		graph << std::endl;
 		std::cout << graph.str();
 	}
+}
+
+std::string	Graph::whatGraphChar(int x, int y, std::string mode) const
+{
+	if (mode == "Bonus")
+	{
+		const Vector2 *next = findNextPoint(x, y);
+		int nextY = static_cast<int>((*next)[AXIS_Y]);
+
+		if (nextY > y)
+			return ("/");
+		else if (nextY < y)
+			return ("\\");
+		else
+			return ("_");
+	}
+	else
+		return ("X");
+}
+
+const Graph::Vector2	*Graph::findNextPoint(int x, int y) const
+{
+	const Vector2 *next;
+
+	next = NULL;
+	for (size_t i = 0; i < this->_points.size(); i++)
+	{
+		if (!next && this->_points[i][AXIS_X] > x)
+			next = &this->_points[i];
+		if (this->_points[i][AXIS_X] > x && this->_points[i][AXIS_X] < (*next)[AXIS_X])
+			next = &this->_points[i];
+	}
+	if (!next)
+		next = findPoint(x, y);
+	return (next);
 }

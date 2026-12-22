@@ -8,16 +8,14 @@ Graph::Vector2::Vector2(float x, float y) : _x(x), _y(y)
 Graph::Vector2::Vector2(const Vector2 &obj) : _x(obj._x), _y(obj._y)
 {
 	DBG_MSG("Vector2 copy constructor called");
-	_x = obj._x;
-	_y = obj._y;
 }
 
-float Graph::Vector2::getX() const
+const float	&Graph::Vector2::getX() const
 {
 	return(this->_x);
 }
 
-float Graph::Vector2::getY() const
+const float	&Graph::Vector2::getY() const
 {
 	return(this->_y);
 }
@@ -33,7 +31,7 @@ Graph::Vector2 &Graph::Vector2::operator=(const Vector2 &obj)
 	return (*this);
 }
 
-float	Graph::Vector2::operator[](char c) const
+const float	&Graph::Vector2::operator[](char c) const
 {
 	DBG_MSG("Vector2 [index] operator called");
 

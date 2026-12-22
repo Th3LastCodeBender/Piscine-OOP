@@ -7,6 +7,8 @@ Bank::Bank(long liquidity, int interest)
 		throw BankException("Bank liquidity cannot be negative");
 	if (interest < 0)
 		throw BankException("Bank interest cannot be negative");
+	if (interest > 100)
+		throw BankException("Bank interest cannot exceed 100%");
 	this->_liquidity = liquidity;
 	this->_interest = interest;
 	this->_nextId = 0;
@@ -88,10 +90,12 @@ void	Bank::deposit(int id, long amount)
 void	Bank::withdraw(int id, long amount)
 {
 	Account &Client = this->findClient(id);
-	long	poorFee = (Client._averageBalance < POOR_LIMIT) ? POOR_FEE : 0; 
-	long 	withdrawFee = applyRate(amount, this->_interest);
 
 	checkAmount(amount, CHK_MAX | CHK_POSITIVE, Client.getBalance(), "Withdraw value");
+
+	long	poorFee = (Client._averageBalance < POOR_LIMIT) ? POOR_FEE : 0;
+	long 	withdrawFee = applyRate(amount, this->_interest);
+
 	if (Client._balance < withdrawFee)
 		throw BankException("The Client:" + toString(id) + " tried to withdraw but does not have enough balance to pay the withdrawal fee\noups\n");
 	else if (amount + withdrawFee + poorFee > Client._balance)
@@ -111,7 +115,10 @@ void	Bank::withdraw(int id, long amount)
 		updateAverage(Client);
 	}
 
-	std::cout << "Account " << id << " withdrew a total of " << formatMoney(amount) << " plus the withdrawal fee that makes " << formatMoney(amount - withdrawFee) << std::endl;
+	std::cout << "Account " << id << " withdrew " << formatMoney(amount) << " (withdrawal fee: " << formatMoney(withdrawFee) << ")" << std::endl;
+	if (poorFee > 0)
+		std::cout << "Your average balance is below " << formatMoney(POOR_LIMIT) << ": being poor costs an extra " << formatMoney(poorFee) << std::endl;
+	std::cout << "Total taken from the account: " << formatMoney(amount + withdrawFee + poorFee) << std::endl;
 	if (Client._debtInfo.amount > 0)
 		std::cout << "We see your debt balance is positive... Better give us back the money, never know when the boss wakes up and feels like increasing rates!\n:]" << std::endl;
 }
